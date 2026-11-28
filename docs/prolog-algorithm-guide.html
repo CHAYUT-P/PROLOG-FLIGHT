@@ -1,913 +1,859 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tang (ทาง) — Prolog Algorithm &amp; Architecture Visual Guide</title>
+<title>Tang — Search &amp; Scheduling Algorithms</title>
 <style>
   :root {
-    --bg: #f4f7f5;
-    --paper: #ffffff;
-    --ink: #16241f;
-    --ink2: #4a5b54;
-    --ink3: #768880;
-    --rule: #d8e2dc;
-    --mint: #e8f3ee;
-    --air: #7b3fa0;
-    --air-bg: #f6effa;
-    --train: #2166ac;
-    --train-bg: #eef5fc;
-    --marigold: #d97706;
-    --marigold-bg: #fef5e7;
-    --ok: #157f4b;
-    --ok-bg: #eaf7f0;
-    --danger: #c0392b;
-    --danger-bg: #fdeeed;
-    --code-bg: #151e1b;
-    --code-ink: #e7efeb;
+    --paper: #f9f8f4;
+    --surface: #ffffff;
+    --well: #f1efe8;
+    --ink: #141715;
+    --ink2: #48504b;
+    --ink3: #727a74;
+    --rule: #d5d2c8;
+    --rule-strong: #141715;
+    --pine: #19543e;
+    --pine-soft: #eaf2ee;
+    --cobalt: #1d4e89;
+    --cobalt-soft: #ebf1f8;
+    --vermilion: #a6341b;
+    --vermilion-soft: #faeae6;
+    --amber: #8a5a00;
+    --amber-soft: #fbf3e2;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
   }
+
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: var(--paper);
     color: var(--ink);
-    font-family: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    line-height: 1.6;
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
   }
-  header {
+
+  /* Top index rail */
+  .topbar {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
+    background: var(--paper);
     border-bottom: 1px solid var(--rule);
-    padding: 12px 24px;
+    padding: 10px 28px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
-  .brand {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .brand h1 {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 800;
-  }
-  .brand span {
+  .topbar-id {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--ink2);
-    font-size: 0.9rem;
   }
-  nav {
+  .topbar-id strong { color: var(--ink); }
+  .nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 18px;
   }
-  nav a {
+  .nav a {
+    color: var(--ink2);
     text-decoration: none;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 1px solid transparent;
+    padding: 2px 0;
   }
-  nav a:hover {
-    background: var(--ink);
-    color: #fff;
-    border-color: var(--ink);
+  .nav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* Document column */
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 28px 80px;
   }
-  main {
-    max-width: 1200px;
-    margin: 24px auto 64px;
-    padding: 0 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
+
+  header.title-block {
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 24px;
+    margin-bottom: 36px;
   }
-  section.card {
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: 14px;
-    padding: 24px 26px;
-    box-shadow: 0 2px 10px rgba(22, 36, 31, 0.04);
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 8px;
   }
-  .sec-tag {
-    display: inline-block;
-    font-size: 0.75rem;
+  h1 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(1.85rem, 3vw, 2.55rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+  .deck {
+    color: var(--ink2);
+    font-size: 16.5px;
+    max-width: 72ch;
+    margin: 0;
+  }
+
+  /* Spec strip */
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin: 24px 0 0;
+    background: var(--surface);
+  }
+  .spec-cell {
+    padding: 12px 14px;
+    border-right: 1px solid var(--rule);
+  }
+  .spec-cell:last-child { border-right: none; }
+  .spec-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink3);
+  }
+  .spec-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  /* Section structure */
+  section {
+    padding: 36px 0 40px;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--pine);
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--mint);
-    color: var(--ok);
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
   h2 {
-    margin: 0 0 8px;
-    font-size: 1.45rem;
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    line-height: 1.25;
+    margin: 0 0 10px;
   }
   h3 {
-    margin: 18px 0 8px;
-    font-size: 1.05rem;
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 22px 0 8px;
+    letter-spacing: -0.005em;
+  }
+  p { margin: 0 0 12px; max-width: 76ch; }
+  ul, ol { margin: 8px 0 14px; padding-left: 20px; max-width: 74ch; }
+  li { margin-bottom: 5px; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.87em;
+    background: var(--well);
+    padding: 1px 5px;
+    border-radius: 3px;
     color: var(--ink);
   }
-  p.lead {
-    margin: 0 0 18px;
-    color: var(--ink2);
-  }
-  .grid-2 {
+
+  .two-col {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 20px;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 24px;
     align-items: start;
+    margin-top: 16px;
   }
-  @media (max-width: 920px) {
-    .grid-2 { grid-template-columns: 1fr; }
+  .eq-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+    margin-top: 16px;
   }
-  .svg-box {
+  @media (max-width: 880px) {
+    .two-col, .eq-col { grid-template-columns: 1fr; }
+    .spec-cell { border-right: none; border-bottom: 1px solid var(--rule); }
+    .spec-cell:last-child { border-bottom: none; }
+  }
+
+  /* Figures */
+  figure {
+    margin: 0;
+    background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: #fcfefd;
-    padding: 14px;
-    overflow-x: auto;
+    padding: 16px 16px 12px;
   }
-  svg {
+  figcaption {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink2);
+    border-top: 1px solid var(--rule);
+    padding-top: 8px;
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+  figure svg {
     display: block;
     width: 100%;
     height: auto;
-    font-family: "IBM Plex Sans Thai", -apple-system, sans-serif;
   }
-  .say-box {
-    background: var(--marigold-bg);
-    border-left: 4px solid var(--marigold);
-    border-radius: 8px;
-    padding: 12px 16px;
-    margin: 14px 0;
-  }
-  .say-box strong {
-    color: #92400e;
-    display: block;
-    margin-bottom: 4px;
-  }
-  .code-wrap {
-    background: var(--code-bg);
-    color: var(--code-ink);
-    border-radius: 10px;
-    overflow: hidden;
-    border: 1px solid #26352f;
+
+  /* Code block */
+  .code-panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
   }
   .code-head {
-    background: #1d2a25;
-    padding: 8px 14px;
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.8rem;
-    color: #a9bdb4;
     display: flex;
     justify-content: space-between;
+    padding: 7px 12px;
+    background: var(--well);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink2);
   }
   pre {
     margin: 0;
-    padding: 14px 16px;
-    overflow-x: auto;
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.8rem;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12.2px;
     line-height: 1.5;
-  }
-  code.il {
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    background: #edf2ef;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 0.88em;
-    color: #103b29;
-  }
-  ul.notes {
-    margin: 10px 0 0;
-    padding-left: 20px;
-  }
-  ul.notes li {
-    margin-bottom: 8px;
-  }
-  .step-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 10px 0 12px;
-  }
-  .step-btn {
-    cursor: pointer;
-    border: 1px solid var(--rule);
-    background: var(--bg);
+    overflow-x: auto;
     color: var(--ink);
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-weight: 700;
-    font-size: 0.85rem;
-    font-family: inherit;
   }
-  .step-btn.active {
-    background: var(--ink);
-    color: #fff;
-    border-color: var(--ink);
-  }
-  .trace-panel {
-    border: 1px solid var(--rule);
-    background: #f9fbfa;
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-  }
-  .queue-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .pill {
-    font-family: "SF Mono", Menlo, monospace;
-    font-size: 0.82rem;
-    padding: 5px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--rule);
-    background: #fff;
-  }
-  .pill.pop {
-    background: var(--marigold-bg);
-    border-color: var(--marigold);
-    font-weight: 700;
-  }
-  .pill.win {
-    background: var(--ok-bg);
-    border-color: var(--ok);
-    color: var(--ok);
-    font-weight: 700;
-  }
+  .cm { color: var(--ink3); font-style: italic; }
+  .kw { color: var(--vermilion); font-weight: 600; }
+  .fn { color: var(--cobalt); font-weight: 600; }
+
+  /* Tables */
   table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 10px;
-    font-size: 0.9rem;
+    margin: 14px 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    font-size: 13.5px;
   }
   th, td {
-    border: 1px solid var(--rule);
-    padding: 8px 10px;
-    text-align: center;
+    padding: 8px 11px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    vertical-align: top;
   }
+  th:last-child, td:last-child { border-right: none; }
+  tr:last-child td { border-bottom: none; }
   th {
-    background: var(--bg);
-    font-weight: 700;
-  }
-  td:first-child, th:first-child { text-align: left; }
-  .win-pct {
-    color: var(--ok);
-    font-weight: 700;
-  }
-  .qa-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 14px;
-  }
-  .qa-card {
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    padding: 14px 16px;
-    background: #fcfefd;
-  }
-  .qa-card h4 {
-    margin: 0 0 6px;
-    color: var(--danger);
-    font-size: 0.95rem;
-  }
-  .qa-card p {
-    margin: 0;
-    font-size: 0.9rem;
+    background: var(--well);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--ink2);
   }
-  .kw { color: #82d9a8; font-weight: 600; }
-  .fn { color: #f6c473; }
-  .cm { color: #7f978d; font-style: italic; }
+  td.num, th.num {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .hi { font-weight: 700; color: var(--pine); }
+
+  /* Callout rule-bar (editorial margin note, not card box) */
+  .note {
+    border-left: 3px solid var(--pine);
+    padding: 6px 0 6px 14px;
+    margin: 14px 0;
+    color: var(--ink2);
+    font-size: 14.5px;
+  }
+  .note strong { color: var(--ink); }
+
+  /* Interactive trace stepper */
+  .stepper {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-top: 16px;
+  }
+  .stepper-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--well);
+    border-bottom: 1px solid var(--rule);
+  }
+  .stepper-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 4px 10px;
+    cursor: pointer;
+    color: var(--ink2);
+  }
+  .tab-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .stepper-body {
+    padding: 14px;
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>ทาง Tang — คู่มือวาดรูป + อธิบาย Algorithm &amp; Code Prolog</h1>
-    <span>สำหรับขึ้นพรีเซนต์และวาดบนกระดาน</span>
-  </div>
-  <nav>
-    <a href="#layer">1. Front ↔ Back ↔ Prolog</a>
-    <a href="#pipeline">2. ภาพรวม plan_trip/11</a>
-    <a href="#tree">3. Search Tree + Backtrack</a>
-    <a href="#bfs">4. Best-First Search (คลิกดู Step)</a>
-    <a href="#qa">5. กันโดนอาจารย์บ่น / Q&amp;A</a>
+<div class="topbar">
+  <div class="topbar-id"><strong>Tang (ทาง)</strong> · Prolog Inference Architecture</div>
+  <nav class="nav">
+    <a href="#overview">Pipeline</a>
+    <a href="#flights">1. Flight Search (DFS / UCS / A*)</a>
+    <a href="#tours">2. City Tours &amp; Days</a>
+    <a href="#attractions">3. Attractions &amp; Auto Replan</a>
+    <a href="#ranking">4. Scoring &amp; Explanations</a>
   </nav>
-</header>
+</div>
 
-<main>
-
-<!-- SECTION 1: 3-LAYER ARCHITECTURE -->
-<section class="card" id="layer">
-  <span class="sec-tag">รูปที่ 1 · วาดเวลาอธิบาย Frontend ↔ Backend ↔ Prolog</span>
-  <h2>3 ชั้นทำงานร่วมกันยังไง (Frontend → Backend/API → Prolog)</h2>
-  <p class="lead">
-    ประเด็นสำคัญที่ต้องย้ำให้อาจารย์มั่นใจ: <strong>Python ไม่ได้คิดแผนทริปเลยแม้แต่นิดเดียว</strong> —
-    Python แค่รับค่าจากหน้าจอ, ไปดึงราคาตั๋ว (optional), ส่ง query เข้า <code>pyswip</code> แล้วเอาคำตอบจาก Prolog มาวาด
-  </p>
-
-  <div class="svg-box">
-    <svg viewBox="0 0 1060 290" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,1 L9,5 L0,9 z" fill="#16241f"/>
-        </marker>
-        <marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,1 L9,5 L0,9 z" fill="#d97706"/>
-        </marker>
-        <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,1 L9,5 L0,9 z" fill="#157f4b"/>
-        </marker>
-      </defs>
-
-      <!-- Layer 1: Frontend -->
-      <rect x="20" y="25" width="235" height="235" rx="12" fill="#eef5fc" stroke="#2166ac" stroke-width="2"/>
-      <text x="137" y="52" text-anchor="middle" font-weight="800" font-size="15" fill="#2166ac">1. Frontend (PySide6)</text>
-      <text x="137" y="72" text-anchor="middle" font-size="12" fill="#4a5b54">app.py + ui/*</text>
-      <rect x="36" y="88" width="203" height="58" rx="8" fill="#fff" stroke="#b9d2ea"/>
-      <text x="137" y="108" text-anchor="middle" font-weight="700" font-size="12.5" fill="#16241f">รับค่าฟอร์ม (self.form)</text>
-      <text x="137" y="126" text-anchor="middle" font-size="11" fill="#4a5b54">BKK/DMK/CNX/HKT, วัน, งบ, ฟิลเตอร์</text>
-      <rect x="36" y="160" width="203" height="84" rx="8" fill="#fff" stroke="#b9d2ea"/>
-      <text x="137" y="182" text-anchor="middle" font-weight="700" font-size="12.5" fill="#16241f">แสดงผล (View Only)</text>
-      <text x="137" y="200" text-anchor="middle" font-size="11" fill="#4a5b54">• MapView.replay() เส้นสีส้ม</text>
-      <text x="137" y="216" text-anchor="middle" font-size="11" fill="#4a5b54">• ResultsPanel ตั๋ว + ตารางวัน</text>
-      <text x="137" y="232" text-anchor="middle" font-size="11" fill="#4a5b54">• booking.py ลิงก์ View flight</text>
-
-      <!-- Layer 2: Backend -->
-      <rect x="345" y="25" width="320" height="235" rx="12" fill="#fef5e7" stroke="#d97706" stroke-width="2"/>
-      <text x="505" y="52" text-anchor="middle" font-weight="800" font-size="15" fill="#b45309">2. Backend Bridge &amp; API</text>
-      <text x="505" y="72" text-anchor="middle" font-size="12" fill="#4a5b54">backend/planner.py + live_prices.py</text>
-
-      <rect x="362" y="88" width="286" height="68" rx="8" fill="#fff" stroke="#f3d299"/>
-      <text x="505" y="108" text-anchor="middle" font-weight="700" font-size="12.5" fill="#16241f">live_prices.fares_for() [Thread แยก]</text>
-      <text x="505" y="125" text-anchor="middle" font-size="11" fill="#4a5b54">ดึง Aviasales API (หรือ cache/fares.json)</text>
-      <text x="505" y="141" text-anchor="middle" font-size="11" fill="#4a5b54">เก็บราคา + เวลาบิน + link ไฟล์ทตรง</text>
-
-      <rect x="362" y="168" width="286" height="76" rx="8" fill="#fff" stroke="#f3d299"/>
-      <text x="505" y="188" text-anchor="middle" font-weight="700" font-size="12.5" fill="#16241f">Planner (pyswip bridge)</text>
-      <text x="505" y="205" text-anchor="middle" font-size="11" fill="#4a5b54">1) เช็ค Whitelist + แปลง option_terms()</text>
-      <text x="505" y="221" text-anchor="middle" font-size="11" fill="#4a5b54">2) assertz(live_fare/3) เข้า Prolog</text>
-      <text x="505" y="237" text-anchor="middle" font-size="11" fill="#4a5b54">3) แปลง Result กลับเป็น dict + ประโยค</text>
-
-      <!-- Layer 3: Prolog -->
-      <rect x="760" y="25" width="280" height="235" rx="12" fill="#eaf7f0" stroke="#157f4b" stroke-width="2"/>
-      <text x="900" y="52" text-anchor="middle" font-weight="800" font-size="15" fill="#157f4b">3. Prolog Brain (SWI-Prolog)</text>
-      <text x="900" y="72" text-anchor="middle" font-size="12" fill="#4a5b54">prolog/trip.pl (1,087 บรรทัด)</text>
-      <rect x="778" y="88" width="244" height="156" rx="8" fill="#fff" stroke="#a6dec0"/>
-      <text x="900" y="110" text-anchor="middle" font-weight="700" font-size="12.5" fill="#16241f">คำนวณและตัดสินใจ 100%</text>
-      <text x="790" y="132" font-size="11.5" fill="#16241f">• map_data/4 ส่งพิกัดให้หน้าแรก</text>
-      <text x="790" y="152" font-size="11.5" fill="#16241f">• Best-First Search หาไฟล์ท</text>
-      <text x="790" y="172" font-size="11.5" fill="#16241f">• DFS ทัวร์เมือง + Backtrack</text>
-      <text x="790" y="192" font-size="11.5" fill="#16241f">• แบ่งวัน จัดที่เที่ยว คิดเงินทั้งหมด</text>
-      <text x="790" y="212" font-size="11.5" fill="#16241f">• ให้คะแนน เรียงลำดับ + เหตุผล</text>
-      <text x="790" y="232" font-size="11.5" fill="#157f4b" font-weight="700">• คืน [Stats, Top 3 Plans]</text>
-
-      <!-- Arrows -->
-      <path d="M255,118 L342,118" stroke="#16241f" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-      <text x="298" y="110" text-anchor="middle" font-size="11" font-weight="700">1. search()</text>
-
-      <path d="M665,130 L757,130" stroke="#d97706" stroke-width="2" fill="none" marker-end="url(#arr-m)"/>
-      <text x="711" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">2. assertz</text>
-      <text x="711" y="124" text-anchor="middle" font-size="10.5" fill="#b45309">live_fare/3</text>
-
-      <path d="M665,188 L757,188" stroke="#16241f" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
-      <text x="711" y="178" text-anchor="middle" font-size="10.5" font-weight="700">3. plan_trip/11</text>
-
-      <path d="M760,224 L668,224" stroke="#157f4b" stroke-width="2.2" fill="none" marker-end="url(#arr-g)"/>
-      <text x="713" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="#157f4b">4. Result</text>
-
-      <path d="M345,214 L258,214" stroke="#157f4b" stroke-width="2.2" fill="none" marker-end="url(#arr-g)"/>
-      <text x="301" y="232" text-anchor="middle" font-size="10.5" font-weight="700" fill="#157f4b">5. dict + trace</text>
-    </svg>
-  </div>
-
-  <div class="say-box">
-    <strong>พูดตอนชี้รูปที่ 1:</strong>
-    "ตอนเปิดแอป Python เรียก <code class="il">pyswip</code> โหลด <code class="il">prolog/trip.pl</code> แล้วถาม <code class="il">map_data/4</code> เอาข้อมูลแผนที่มาจาก Prolog ก่อนเลย
-    พอกด <strong>Find trips</strong> Frontend จะให้ <code class="il">live_prices.py</code> ไปเช็คราคาจริงจาก Aviasales บน Thread แยก (ถ้าไม่มีเน็ตก็ข้าม)
-    แล้ว <code class="il">planner.py</code> จะฉีดราคาเข้า Prolog ด้วย <code class="il">assertz(live_fare/3)</code> ก่อนยิง query <code class="il">plan_trip/11</code> เข้า Prolog ไปคำนวณทั้งหมด แล้วเอาผลลัพธ์กลับมาวาดเส้นค้นหาบนแผนที่และตารางรายวันครับ"
-  </div>
-
-  <div class="grid-2">
-    <div class="code-wrap">
-      <div class="code-head"><span>app.py (L407–441) — Frontend เรียก Backend</span><span>Python</span></div>
-<pre><span class="kw">if</span> live_prices.token() <span class="kw">or</span> live_prices.CACHE.exists():
-    <span class="cm"># ยิง API ใน Thread แยก ไม่ให้หน้าจอค้าง</span>
-    job = self.pool.submit(live_prices.fares_for, outbound, inbound, ...)
-    <span class="cm"># พอเสร็จ: ฉีดราคาจริงเข้า Prolog</span>
-    self.planner.<span class="fn">set_live_fares</span>(got[<span class="str">"fares"</span>], self.offers)
-self.<span class="fn">_run_prolog</span>()
-
-<span class="kw">def</span> <span class="fn">_run_prolog</span>(self):
-    self.result = self.planner.<span class="fn">plan</span>(
-        f[<span class="str">"from"</span>], f[<span class="str">"to"</span>], f[<span class="str">"days"</span>], f[<span class="str">"month"</span>],
-        f[<span class="str">"people"</span>], f[<span class="str">"budget"</span>], f[<span class="str">"interests"</span>],
-        f[<span class="str">"pace"</span>], f[<span class="str">"pref"</span>], self.options(f)
-    )</pre>
+<main class="page">
+  <header class="title-block">
+    <div class="kicker">Technical Reference · SWI-Prolog &amp; PySide6</div>
+    <h1>How Tang Plans Flights, City Tours, and Daily Attractions</h1>
+    <p class="deck">
+      A structural walkthrough of every core algorithm in the Prolog engine:
+      A* and Uniform-Cost flight routing, backtracking trip generation,
+      constrained zone-and-slot attraction scheduling, interactive per-day replanning,
+      and multi-criteria plan ranking.
+    </p>
+    <div class="spec-strip">
+      <div class="spec-cell">
+        <div class="spec-label">Prolog Modules</div>
+        <div class="spec-val">6 files · 1,478 lines</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-label">Graph Facts</div>
+        <div class="spec-val">15 cities · 105 flights · 22 links</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-label">Places Catalog</div>
+        <div class="spec-val">132 attractions · 7 categories</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-label">Airlines Tracked</div>
+        <div class="spec-val">34 carriers (19 budget / 15 full)</div>
+      </div>
     </div>
+  </header>
 
-    <div class="code-wrap">
-      <div class="code-head"><span>backend/planner.py (L99–136) — pyswip คุยกับ Prolog</span><span>Python</span></div>
-<pre><span class="kw">def</span> <span class="fn">set_live_fares</span>(self, fares, offers):
-    list(self.prolog.query(<span class="str">"clear_live"</span>))
-    <span class="kw">for</span> (a, b), price <span class="kw">in</span> fares.items():
-        self.prolog.<span class="fn">assertz</span>(f<span class="str">"live_fare({a}, {b}, {int(price)})"</span>)
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="sec-num">Architecture</div>
+    <h2>Two-Stage Reasoning + Live Interactive Replanning</h2>
+    <p>
+      Python (<code>backend/planner.py</code>) handles input validation, fetches live Aviasales fares,
+      and renders the Qt desktop UI. All combinatorial search, constraint checking, scheduling, and ranking run inside SWI-Prolog
+      loaded via <code>prolog/trip.pl</code>. Crucially, changing a day's category pill (<code>Auto ▾</code> → e.g. <code>Adventure</code> or <code>Shopping</code>)
+      does <strong>not</strong> re-run flight search: it calls <code>reschedule_days/4</code> directly on the selected plan's fixed flight and city skeleton.
+    </p>
 
-<span class="kw">def</span> <span class="fn">plan</span>(self, origin, destination, days, ...):
-    <span class="cm"># เช็ค Whitelist กันส่งค่ามั่วเข้า Prolog</span>
-    opts = self.<span class="fn">option_terms</span>(options <span class="kw">or</span> {}, destination)
-    query = (
-        f<span class="str">"plan_trip({origin}, {destination}, {days}, {month}, "</span>
-        f<span class="str">"{people}, {budget}, [{','.join(interests)}], {pace}, "</span>
-        f<span class="str">"{preference}, [{','.join(opts)}], Result)"</span>
-    )
-    res = self.<span class="fn">_one</span>(query)  <span class="cm"># pyswip ยิงถาม SWI-Prolog</span></pre>
-    </div>
-  </div>
-</section>
-
-<!-- SECTION 2: PLAN_TRIP PIPELINE -->
-<section class="card" id="pipeline">
-  <span class="sec-tag">รูปที่ 2 · วาดเวลาอาจารย์ถาม "ข้างใน Prolog ทำงานเป็นขั้นยังไง?"</span>
-  <h2>Flow ของ <code class="il">plan_trip/11</code> จากบนลงล่าง</h2>
-  <p class="lead">
-    ถ้าอาจารย์ให้วาด Flowchart การทำงานของโปรแกรม Prolog ให้วาด <strong>5 กล่องเรียงลงมา</strong> ตามลำดับจริงของ <code class="il">plan_trip/11</code> เลยครับ
-  </p>
-
-  <div class="grid-2">
-    <div class="svg-box">
-      <svg viewBox="0 0 540 535" xmlns="http://www.w3.org/2000/svg">
+    <figure>
+      <svg viewBox="0 0 980 250" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, monospace">
         <defs>
-          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,1 L9,5 L0,9 z" fill="#16241f"/>
+          <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#141715"/>
+          </marker>
+          <marker id="arr-pine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#19543e"/>
           </marker>
         </defs>
 
-        <!-- Step 1 -->
-        <rect x="45" y="14" width="450" height="66" rx="10" fill="#eef5fc" stroke="#2166ac" stroke-width="1.8"/>
-        <text x="270" y="36" text-anchor="middle" font-weight="800" font-size="13.5" fill="#2166ac">1. เตรียม State &amp; Options</text>
-        <text x="270" y="55" text-anchor="middle" font-size="11.5" fill="#16241f">reset_search (ล้าง explored/steps/memo) • set_month(Month)</text>
-        <text x="270" y="71" text-anchor="middle" font-size="11.5" fill="#4a5b54">set_options: ใช้ =.. (univ) แตก [hotel(luxury)] → option(hotel, luxury)</text>
+        <!-- Python / Qt layer -->
+        <rect x="14" y="24" width="165" height="92" fill="#ffffff" stroke="#141715" stroke-width="1.3"/>
+        <text x="24" y="44" font-size="10.5" fill="#727a74">PYTHON / QT UI</text>
+        <text x="24" y="63" font-size="12" font-weight="700" fill="#141715">app.py + live_prices</text>
+        <text x="24" y="82" font-size="10.5" fill="#48504b">1. Assert live_fare/3,</text>
+        <text x="24" y="97" font-size="10.5" fill="#48504b">   live_offer/6 facts</text>
 
-        <line x1="270" y1="80" x2="270" y2="104" stroke="#16241f" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="179" y1="70" x2="215" y2="70" stroke="#141715" stroke-width="1.4" marker-end="url(#arr)"/>
 
-        <!-- Step 2 -->
-        <rect x="45" y="106" width="450" height="106" rx="10" fill="#fef5e7" stroke="#d97706" stroke-width="2"/>
-        <text x="270" y="128" text-anchor="middle" font-weight="800" font-size="13.5" fill="#b45309">2. findall(P, candidate(...), Plans)  [Generate &amp; Test]</text>
-        <text x="65" y="150" font-size="11.5" fill="#16241f">① best_flights (ขาไป): Best-First Search + จำใน flight_memo/4</text>
-        <text x="65" y="168" font-size="11.5" fill="#16241f">② round_tour/4 (เที่ยวในประเทศ): DFS 1–4 เมือง + chosen_ok/2</text>
-        <text x="65" y="186" font-size="11.5" fill="#16241f">③ best_flights (ขากลับ): home_airport/2 (ยอมกลับ BKK/DMK คู่แฝดได้)</text>
-        <text x="65" y="204" font-size="11.5" fill="#16241f">④ build_plan/11: แบ่งวัน (share_days) + จัดที่เที่ยว (pick) + คิดเงิน</text>
+        <!-- Stage 1: Flight Search -->
+        <rect x="218" y="24" width="195" height="92" fill="#ebf1f8" stroke="#1d4e89" stroke-width="1.4"/>
+        <text x="228" y="44" font-size="10.5" fill="#1d4e89">SEARCH_FLIGHTS.PL</text>
+        <text x="228" y="63" font-size="12" font-weight="700" fill="#141715">best_flights/4 (A* / UCS)</text>
+        <text x="228" y="82" font-size="10.5" fill="#48504b">Top K=4 optimal routes</text>
+        <text x="228" y="97" font-size="10.5" fill="#48504b">Memoized in flight_memo/4</text>
 
-        <line x1="270" y1="212" x2="270" y2="238" stroke="#16241f" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="413" y1="70" x2="449" y2="70" stroke="#141715" stroke-width="1.4" marker-end="url(#arr)"/>
 
-        <!-- Step 3 -->
-        <rect x="45" y="240" width="450" height="62" rx="10" fill="#f6effa" stroke="#7b3fa0" stroke-width="1.8"/>
-        <text x="270" y="262" text-anchor="middle" font-weight="800" font-size="13.5" fill="#7b3fa0">3. affordable/3 &amp; pool/3 (กรองงบประมาณ)</text>
-        <text x="270" y="281" text-anchor="middle" font-size="11.5" fill="#16241f">เก็บแผนที่ Total ≤ Budget ก่อน</text>
-        <text x="270" y="296" text-anchor="middle" font-size="11" fill="#4a5b54">(ถ้าไม่มีแผนไหนเข้าเกณฑ์งบเลย ใช้แผนทั้งหมดมาเรียง แล้วติดป้าย over_budget)</text>
+        <!-- Stage 2: Candidate Trip Builder -->
+        <rect x="452" y="24" width="245" height="92" fill="#fbf3e2" stroke="#8a5a00" stroke-width="1.4"/>
+        <text x="462" y="44" font-size="10.5" fill="#8a5a00">TRIP.PL + SEARCH_TRIP.PL</text>
+        <text x="462" y="63" font-size="12" font-weight="700" fill="#141715">candidate/8 &amp; build_plan/11</text>
+        <text x="462" y="82" font-size="10.5" fill="#48504b">1. DFS city_tour/4 (1–4 cities)</text>
+        <text x="462" y="97" font-size="10.5" fill="#48504b">2. Greedy share_days + schedule_day</text>
 
-        <line x1="270" y1="302" x2="270" y2="328" stroke="#16241f" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="697" y1="70" x2="733" y2="70" stroke="#141715" stroke-width="1.4" marker-end="url(#arr)"/>
 
-        <!-- Step 4 -->
-        <rect x="45" y="330" width="450" height="92" rx="10" fill="#eaf7f0" stroke="#157f4b" stroke-width="1.8"/>
-        <text x="270" y="352" text-anchor="middle" font-weight="800" font-size="13.5" fill="#157f4b">4. choose/5: ให้คะแนน + เรียง + คัด Top 3</text>
-        <text x="65" y="374" font-size="11.5" fill="#16241f">• score/3: คำนวณคะแนนความคุ้ม + บวกโทษวันว่าง (Free × Total // Days)</text>
-        <text x="65" y="392" font-size="11.5" fill="#16241f">• insort/2: Insertion Sort จากค่าน้อยสุด → มากสุด</text>
-        <text x="65" y="410" font-size="11.5" fill="#16241f">• different/3: คัด Top 3 ที่เมืองไม่ซ้ำ (หรือ Anywhere: best_per_country)</text>
+        <!-- Stage 3: Rank & Reasons -->
+        <rect x="736" y="24" width="228" height="92" fill="#eaf2ee" stroke="#19543e" stroke-width="1.4"/>
+        <text x="746" y="44" font-size="10.5" fill="#19543e">RANKING.PL</text>
+        <text x="746" y="63" font-size="12" font-weight="700" fill="#141715">score/3 · insort/2 · Top 3</text>
+        <text x="746" y="82" font-size="10.5" fill="#48504b">Filter budget (affordable/3)</text>
+        <text x="746" y="97" font-size="10.5" fill="#48504b">Deduplicate cities + reasons/11</text>
 
-        <line x1="270" y1="422" x2="270" y2="448" stroke="#16241f" stroke-width="2" marker-end="url(#arr2)"/>
+        <!-- Bottom loop: Interactive Category Replan -->
+        <path d="M850,116 L850,145 L100,145 L100,164" fill="none" stroke="#19543e" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-pine)"/>
+        <rect x="260" y="135" width="440" height="19" fill="#f9f8f4"/>
+        <text x="480" y="148" text-anchor="middle" font-size="10.5" fill="#19543e" font-weight="700">USER CLICKS DAY HEADER PILL (Auto ▾ → Shopping / Adventure / ...)</text>
 
-        <!-- Step 5 -->
-        <rect x="45" y="450" width="450" height="68" rx="10" fill="#16241f"/>
-        <text x="270" y="473" text-anchor="middle" font-weight="800" font-size="13.5" fill="#f6c473">5. reasons/11 + Stats ──► คืน [Stats, Rows]</text>
-        <text x="270" y="492" text-anchor="middle" font-size="11.5" fill="#e7efeb">สร้างเหตุผล (under_budget, on_board, other_airport, visa_ok...)</text>
-        <text x="270" y="508" text-anchor="middle" font-size="11" fill="#a9bdb4">พร้อม steps และ explored(A,B) ทั้งหมดให้ Python วาด replay</text>
+        <rect x="14" y="168" width="230" height="64" fill="#ffffff" stroke="#19543e" stroke-width="1.4"/>
+        <text x="24" y="187" font-size="10.5" fill="#19543e">APP.PY → PLANNER.PY</text>
+        <text x="24" y="205" font-size="11.5" font-weight="700" fill="#141715">replan_days(opt, prefs)</text>
+        <text x="24" y="221" font-size="10.5" fill="#48504b">Keeps flights, cities &amp; hours fixed</text>
+
+        <line x1="244" y1="200" x2="290" y2="200" stroke="#19543e" stroke-width="1.4" marker-end="url(#arr-pine)"/>
+
+        <rect x="294" y="168" width="380" height="64" fill="#eaf2ee" stroke="#19543e" stroke-width="1.4"/>
+        <text x="304" y="187" font-size="10.5" fill="#19543e">SEARCH_TRIP.PL</text>
+        <text x="304" y="205" font-size="11.5" font-weight="700" fill="#141715">reschedule_days/4 + clean_resched_rows/3</text>
+        <text x="304" y="221" font-size="10.5" fill="#48504b">Strict pinned category first · never repeats place · all_day solo</text>
+
+        <line x1="674" y1="200" x2="720" y2="200" stroke="#19543e" stroke-width="1.4" marker-end="url(#arr-pine)"/>
+
+        <rect x="724" y="168" width="240" height="64" fill="#ffffff" stroke="#141715" stroke-width="1.3"/>
+        <text x="734" y="187" font-size="10.5" fill="#727a74">RESULTSPANEL</text>
+        <text x="734" y="205" font-size="11.5" font-weight="700" fill="#141715">Recompute fees &amp; budget</text>
+        <text x="734" y="221" font-size="10.5" fill="#48504b">Refresh Day-by-Day &amp; Cost meter</text>
       </svg>
+      <figcaption>Figure 1. Separation between initial full-trip search (<code>plan_trip/11</code>, top rail) and instant per-day category replanning (<code>reschedule_days/4</code>, bottom rail).</figcaption>
+    </figure>
+  </section>
+
+  <!-- 1. FLIGHT SEARCH -->
+  <section id="flights">
+    <div class="sec-num">Algorithm 01 · prolog/search_flights.pl</div>
+    <h2>Flight Search: Best-First Queue, UCS vs. A* Heuristic, and Pruning</h2>
+    <p>
+      Finding flights between two airports is a weighted directed graph problem: airports are nodes,
+      and seasonal/live flights are edges constrained by departure/connection clocks.
+      Each state in the priority queue <code>bf/7</code> is a partial route term:
+      <code>r(F_Score, Here, Clock, Trail, Legs)</code>. At each step, <code>shortest/3</code> extracts
+      the frontier node with the smallest score <code>F_Score = g(n) + h(n)</code>. Because path cost
+      never decreases when adding another flight leg, the first <code>K = 4</code> routes popped at
+      the destination airport are provably the 4 optimal routes.
+    </p>
+
+    <div class="two-col">
+      <figure>
+        <svg viewBox="0 0 560 325" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, monospace">
+          <defs>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#1d4e89"/>
+            </marker>
+            <marker id="arr-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#a6341b"/>
+            </marker>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#727a74"/>
+            </marker>
+          </defs>
+
+          <!-- Background grid subtle -->
+          <text x="16" y="22" font-size="10.5" fill="#727a74" font-weight="700">FRONTIER EXPANSION: BKK → TYO (FASTEST MODE, APRIL)</text>
+
+          <!-- BKK Origin -->
+          <circle cx="74" cy="175" r="26" fill="#141715"/>
+          <text x="74" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">BKK</text>
+          <text x="74" y="188" text-anchor="middle" font-size="9.5" fill="#d5d2c8">g=0</text>
+
+          <!-- Pruned domestic hop CNX/HKT -->
+          <circle cx="74" cy="64" r="20" fill="#faeae6" stroke="#a6341b" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <text x="74" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#a6341b">CNX</text>
+          <line x1="74" y1="149" x2="74" y2="88" stroke="#a6341b" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#arr-r)"/>
+          <text x="100" y="114" font-size="9.5" fill="#a6341b" font-weight="700">PRUNED</text>
+          <text x="100" y="126" font-size="9.5" fill="#a6341b">bad_origin_hop/4</text>
+
+          <!-- Intermediate Hubs -->
+          <!-- HKG / SGN / SIN -->
+          <circle cx="255" cy="272" r="22" fill="#f1efe8" stroke="#727a74" stroke-width="1.2"/>
+          <text x="255" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#48504b">SIN</text>
+          <line x1="96" y1="189" x2="233" y2="263" stroke="#727a74" stroke-width="1.2" marker-end="url(#arr-g)"/>
+          <text x="148" y="250" font-size="9.5" fill="#48504b">g=145m, h≈318m</text>
+          <text x="148" y="262" font-size="9.5" fill="#727a74">f=463m (delayed by A*)</text>
+
+          <!-- SHA -->
+          <circle cx="268" cy="190" r="22" fill="#ebf1f8" stroke="#1d4e89" stroke-width="1.3"/>
+          <text x="268" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4e89">SHA</text>
+          <line x1="100" y1="177" x2="242" y2="188" stroke="#1d4e89" stroke-width="1.4" marker-end="url(#arr-b)"/>
+          <text x="172" y="205" text-anchor="middle" font-size="9.5" fill="#1d4e89">g=270m, h≈106m → f=376m</text>
+
+          <!-- ICN -->
+          <circle cx="282" cy="112" r="22" fill="#ebf1f8" stroke="#1d4e89" stroke-width="1.3"/>
+          <text x="282" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4e89">ICN</text>
+          <line x1="97" y1="163" x2="258" y2="117" stroke="#1d4e89" stroke-width="1.4" marker-end="url(#arr-b)"/>
+          <text x="180" y="131" text-anchor="middle" font-size="9.5" fill="#1d4e89">g=320m, h≈69m → f=389m</text>
+
+          <!-- Direct TYO -->
+          <circle cx="486" cy="170" r="28" fill="#19543e"/>
+          <text x="486" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">TYO</text>
+          <text x="486" y="183" text-anchor="middle" font-size="9.5" fill="#d4e7dd">GOAL (h=0)</text>
+
+          <!-- Direct edge curved top -->
+          <path d="M 94,156 Q 275,18 462,149" fill="none" stroke="#19543e" stroke-width="2.1"/>
+          <text x="275" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#19543e">Direct flights (g = 335..365m, h = 0) → popped FIRST</text>
+
+          <!-- Second hop edges -->
+          <line x1="304" y1="117" x2="458" y2="159" stroke="#1d4e89" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-b)"/>
+          <line x1="290" y1="186" x2="456" y2="173" stroke="#1d4e89" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-b)"/>
+          <line x1="276" y1="264" x2="462" y2="185" stroke="#727a74" stroke-width="1.1" stroke-dasharray="2 3"/>
+
+          <!-- Bottom formula bar -->
+          <rect x="16" y="295" width="528" height="22" fill="#f1efe8" stroke="#d5d2c8"/>
+          <text x="280" y="310" text-anchor="middle" font-size="10.5" fill="#141715">
+            Fastest A*: h(Here, To) = floor(great_circle_km(Here, To) * 60 / 1000) minutes (1,000 km/h upper bound)
+          </text>
+        </svg>
+        <figcaption>Figure 2. In Fastest mode, A* penalizes southerly/backtracking hubs like <code>SIN</code> using <code>h(n)</code> while reaching <code>TYO</code> directly first. Result for K=4: <strong>23 steps (A*) vs. 60 steps (UCS) vs. 132 steps (DFS)</strong>.</figcaption>
+      </figure>
+
+      <div>
+        <h3>Edge Constraints Enforced Inside <code>bf/7</code></h3>
+        <ul>
+          <li><strong>No cycles</strong>: <code>\+ member(Next, Trail)</code> avoids revisiting an airport.</li>
+          <li><strong>Direction pruning</strong>: <code>bad_origin_hop/4</code> stops Bangkok (BKK/DMK) departures from making cheap domestic hops to CNX/HKT; <code>back_to_origin_country/4</code> stops flying back into Thailand mid-route.</li>
+          <li><strong>Transfer window</strong>: <code>departure/5</code> accounts for timezone offsets (<code>airport/2</code>) and enforces layovers between <strong>90 minutes and 720 minutes (12h)</strong>, rolling to +1440m (next day) when needed.</li>
+          <li><strong>Carrier &amp; clock filters</strong>: checks <code>airline_ok/3</code> (budget vs. full-service) and <code>daytime_ok/1</code> (06:00–22:00 if night flights are disallowed).</li>
+        </ul>
+
+        <div class="code-panel">
+          <div class="code-head"><span>prolog/search_flights.pl</span><span>A* vs UCS Cost</span></div>
+<pre><span class="fn">heuristic</span>(_, To, To, 0) :- !.
+<span class="fn">heuristic</span>(fastest, Here, To, H) :- !,
+    DistKm <span class="kw">is</span> sqrt(DLat*DLat + DLon*DLon),
+    H <span class="kw">is</span> floor(DistKm * 60.0 / 1000.0).
+<span class="fn">heuristic</span>(fewest, _, _, 1000000) :- !.
+<span class="fn">heuristic</span>(_, _, _, 0). <span class="cm">% cheapest/balanced =&gt; UCS</span>
+
+<span class="fn">astar_cost</span>(Pref, Next, To, Legs, F) :-
+    path_cost(Pref, Legs, G),
+    heuristic(Pref, Next, To, H),
+    F <span class="kw">is</span> G + H.</pre>
+        </div>
+      </div>
     </div>
 
-    <div>
-      <div class="code-wrap">
-        <div class="code-head"><span>prolog/trip.pl (L1002–1030) — หัวใจหลักของโปรแกรม</span><span>Prolog</span></div>
-<pre><span class="fn">plan_trip</span>(Home, Dest, Days, Month, People, Budget,
-          Interests0, Pace, Pref, Options, [Stats, Rows]) :-
-    normalize_interests(Interests0, Interests),
-    reset_search,
-    set_month(Month),
-    set_options(Options),
-    countries_for(Dest, Countries),
-    <span class="cm">% กวาดหาแผนที่เป็นไปได้ทั้งหมดด้วยการ backtrack</span>
-    <span class="kw">findall</span>(P, (member(C, Countries),
-                <span class="fn">candidate</span>(Home, C, Days, People, Interests, Pace, Pref, P)), Plans),
-    listlen(Plans, NPlans),
-    affordable(Budget, Plans, Cheap),
-    listlen(Cheap, NCheap),
-    pool(Cheap, Plans, Pool),
-    <span class="fn">choose</span>(Dest, Pref, Countries, Pool, Chosen),
-    rows(Chosen, 1, Dest, Pref, NPlans, Budget, Days, Month, People, Interests, Rows),
-    steps(Steps),
-    <span class="kw">findall</span>([A, B], explored(A, B), Edges),
-    ...,
-    Stats = [Steps, Edges, NFlights, NPlans, NCheap].
+    <h3>Live Verified Benchmark (SWI-Prolog <code>compare_all_search/6</code>, April, Top K = 4 Routes)</h3>
+    <p>
+      Why does A* tie UCS in <strong>Cheapest</strong> mode while beating UCS sharply in <strong>Fastest</strong> mode?
+      Because no tight, admissible geographic lower bound exists for airline ticket prices (a distant multi-leg flight can be cheaper than a short hop),
+      so <code>heuristic(cheapest, ...) = 0</code> makes A* identical to UCS to avoid breaking optimality. In <strong>Fastest</strong> mode, physical airspeed yields a strictly admissible lower bound <code>h(n)</code>:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th class="num">DFS (Cheapest)</th>
+          <th class="num">UCS (Cheapest)</th>
+          <th class="num">A* (Cheapest)</th>
+          <th class="num">DFS (Fastest)</th>
+          <th class="num">UCS (Fastest)</th>
+          <th class="num">A* (Fastest)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Bangkok → Tokyo</td><td class="num">132</td><td class="num">71</td><td class="num">71</td><td class="num">132</td><td class="num">60</td><td class="num hi">23 (-82.6% vs DFS)</td></tr>
+        <tr><td>Bangkok → Seoul</td><td class="num">120</td><td class="num">34</td><td class="num">34</td><td class="num">120</td><td class="num">28</td><td class="num hi">20 (-83.3% vs DFS)</td></tr>
+        <tr><td>Chiang Mai → Tokyo</td><td class="num">110</td><td class="num">81</td><td class="num">81</td><td class="num">110</td><td class="num">72</td><td class="num hi">61</td></tr>
+        <tr><td>Phuket → Tokyo</td><td class="num">104</td><td class="num">64</td><td class="num">64</td><td class="num">104</td><td class="num">63</td><td class="num hi">55</td></tr>
+        <tr><td>Chiang Mai → Osaka</td><td class="num">110</td><td class="num">72</td><td class="num">72</td><td class="num">110</td><td class="num">103</td><td class="num hi">88</td></tr>
+        <tr><td>Phuket → Beijing</td><td class="num">104</td><td class="num">136</td><td class="num">136</td><td class="num">104</td><td class="num">150</td><td class="num">131</td></tr>
+        <tr><td>Don Mueang → Tokyo</td><td class="num">50</td><td class="num">12</td><td class="num">12</td><td class="num">50</td><td class="num">12</td><td class="num hi">12</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-<span class="fn">score</span>(Pref, P, K) :-
-    plan_key(Pref, P, K0),
-    P = plan(_, _, _, _, _, Days, costs(_, _, _, _, _, T), meta(_, _, _, _, _, Free)),
-    listlen(Days, N),
-    K <span class="kw">is</span> K0 + Free * T // N.  <span class="cm">% โทษวันว่าง: ยิ่งมีวันว่าง ยิ่งคะแนนแย่</span></pre>
+  <!-- 2. CITY TOURS & DAY ALLOCATION -->
+  <section id="tours">
+    <div class="sec-num">Algorithm 02 · prolog/trip.pl &amp; prolog/search_trip.pl</div>
+    <h2>Multi-City Tour Search, Generate-and-Test, and Greedy Day Sharing</h2>
+    <p>
+      For a given country, <code>candidate/8</code> uses Prolog backtracking as a structured <strong>Generate-and-Test</strong> pipeline.
+      Every branch checks constraints immediately upon generation so invalid sub-plans fail early before assembling daily schedules.
+    </p>
+
+    <div class="eq-col">
+      <figure>
+        <svg viewBox="0 0 470 270" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, monospace">
+          <text x="12" y="20" font-size="10.5" font-weight="700" fill="#727a74">BACKTRACKING TEMPLATE: candidate/8</text>
+
+          <rect x="14" y="34" width="195" height="44" fill="#ffffff" stroke="#141715" stroke-width="1.2"/>
+          <text x="24" y="52" font-size="11" font-weight="700" fill="#141715">1. Pick arrival airport</text>
+          <text x="24" y="68" font-size="10" fill="#48504b">Out in best_flights(Home,Arr)</text>
+
+          <rect x="14" y="92" width="195" height="52" fill="#fbf3e2" stroke="#8a5a00" stroke-width="1.2"/>
+          <text x="24" y="110" font-size="11" font-weight="700" fill="#8a5a00">2. DFS city_tour/4 (≤4 cities)</text>
+          <text x="24" y="126" font-size="10" fill="#48504b">Default: 1 city or ≤60m side trip</text>
+          <text x="24" y="138" font-size="10" fill="#48504b">If cities pinned: round_tour/4</text>
+
+          <rect x="14" y="158" width="195" height="44" fill="#faeae6" stroke="#a6341b" stroke-width="1.2"/>
+          <text x="24" y="176" font-size="11" font-weight="700" fill="#a6341b">3. Fail-fast test: chosen_ok/2</text>
+          <text x="24" y="192" font-size="10" fill="#48504b">Last city has airport? Backtrack</text>
+
+          <rect x="14" y="216" width="195" height="40" fill="#ffffff" stroke="#141715" stroke-width="1.2"/>
+          <text x="24" y="234" font-size="11" font-weight="700" fill="#141715">4. Return flight (twin BKK/DMK)</text>
+          <text x="24" y="249" font-size="10" fill="#48504b">Ret in best_flights(Last, Land)</text>
+
+          <!-- Right column: Greedy share_days + build_plan -->
+          <line x1="209" y1="236" x2="238" y2="145" stroke="#141715" stroke-width="1.2"/>
+          <rect x="238" y="34" width="218" height="222" fill="#eaf2ee" stroke="#19543e" stroke-width="1.3"/>
+          <text x="250" y="54" font-size="11" font-weight="700" fill="#19543e">5. share_days/4 (Greedy)</text>
+          <text x="250" y="72" font-size="10" fill="#141715">a) Compute CityDays = Days - Landed</text>
+          <text x="250" y="88" font-size="10" fill="#48504b">b) Assign stay_range Min ± Pace</text>
+          <text x="250" y="102" font-size="10" fill="#48504b">   packed: Min-1 | relaxed: Min+1</text>
+          <text x="250" y="118" font-size="10" fill="#141715">c) Allocate Spare days iteratively</text>
+          <text x="250" y="133" font-size="10" fill="#48504b">   to roomiest(Max - D) city</text>
+          <line x1="250" y1="146" x2="444" y2="146" stroke="#a9c5b8"/>
+          <text x="250" y="164" font-size="11" font-weight="700" fill="#19543e">6. Attach time &amp; money</text>
+          <text x="250" y="181" font-size="10" fill="#48504b">• arrive: arrival_hours(LandClock)</text>
+          <text x="250" y="196" font-size="10" fill="#48504b">• move: moving_hours(TransitMin)</text>
+          <text x="250" y="211" font-size="10" fill="#48504b">• overnight/1 absorbs 1 transit day</text>
+          <text x="250" y="226" font-size="10" fill="#48504b">• depart: leaving_hours(RetClock)</text>
+          <text x="250" y="241" font-size="10" fill="#141715">• Total = Fl + Gr + Daily*Days + Fe</text>
+        </svg>
+        <figcaption>Figure 3. Generate-and-test city tour assembly. For a 7-day April BKK→Japan search (2 pax, [food, culture]), Prolog constructs 96 valid complete plans.</figcaption>
+      </figure>
+
+      <div>
+        <h3>City Selection &amp; Overnight Mechanics</h3>
+        <p>
+          Unless specific destination cities are requested (<code>opt(cities, Ms)</code>), <code>city_tour/4</code> intentionally avoids frantic cross-country zig-zags:
+          it proposes either a single base city (e.g., <code>[osaka]</code> or <code>[tokyo]</code>) or a natural hub + ≤60-minute train loop (e.g., <code>[osaka, kyoto, osaka]</code>, separated by a 30-minute rail transfer).
+        </p>
+        <p>
+          Inside <code>share_days/4</code>, every city in <code>facts_places.pl</code> declares <code>stay_range(City, Min, Max)</code> (for example, Tokyo has minimum 3 days; Kyoto/Osaka 2 days).
+          Reaching a destination city overnight (e.g. a red-eye flight where <code>Landed = 2</code>, or <code>night_bus</code> / <code>night_train</code> / <code>night_ferry</code>) shifts day accounting via <code>overnight/1</code> so travel occurs while sleeping.
+        </p>
+        <div class="note">
+          <strong>Cost model without mock hotel rates:</strong> Each country declares a realistic daily food + local transit + accommodation budget factor <code>country/4</code> (Japan ฿1,500, Korea ฿1,200, China ฿900, Singapore ฿1,400 per person/day). Live Booking.com hotel searches are generated cleanly on the booking panel instead of fictional fixed room prices.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ATTRACTION SCHEDULING & PER-DAY REPLANNING -->
+  <section id="attractions">
+    <div class="sec-num">Algorithm 03 · prolog/search_trip.pl &amp; app.py</div>
+    <h2>Attraction Search, Zone-and-Slot Packing, and Interactive Replanning</h2>
+    <p>
+      Instead of picking attractions greedily one at a time (which previously caused all-day theme parks to share a day with evening nightlife or caused an attraction swapped onto Day 3 to duplicate Day 4), Tang models daily planning as a <strong>per-day sequence optimization search</strong> over city attractions combined with a <strong>trip-wide used-set accumulator</strong>.
+    </p>
+
+    <figure>
+      <svg viewBox="0 0 980 285" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, monospace">
+        <text x="16" y="22" font-size="10.5" font-weight="700" fill="#727a74">ATTRACTION SEARCH PER DAY: schedule_day/9 &amp; day_seq/8 (OSAKA EXAMPLE)</text>
+
+        <!-- Candidate filter box -->
+        <rect x="16" y="38" width="235" height="225" fill="#ffffff" stroke="#141715" stroke-width="1.2"/>
+        <text x="28" y="58" font-size="11" font-weight="700" fill="#141715">1. Eligible Pool (max 8)</text>
+        <text x="28" y="76" font-size="10" fill="#19543e" font-weight="700">Liked first, then Others</text>
+        <text x="28" y="96" font-size="10" fill="#48504b">Guards checked per fact:</text>
+        <text x="28" y="113" font-size="10" fill="#141715">• \+ member(Name, Used)</text>
+        <text x="28" y="129" font-size="10" fill="#141715">• H =&lt; DayHours</text>
+        <text x="28" y="145" font-size="10" fill="#141715">• slot_allowed(Slot, Window)</text>
+        <line x1="28" y1="160" x2="238" y2="160" stroke="#d5d2c8"/>
+        <text x="28" y="178" font-size="10" font-weight="700" fill="#8a5a00">Strict Pinned Mode (Auto ▾):</text>
+        <text x="28" y="194" font-size="10" fill="#48504b">If user chose e.g. Shopping,</text>
+        <text x="28" y="209" font-size="10" fill="#48504b">Pool keeps ONLY matching</text>
+        <text x="28" y="224" font-size="10" fill="#48504b">category (Mode = strict).</text>
+        <text x="28" y="244" font-size="10" fill="#727a74">Falls back only if none left.</text>
+
+        <!-- Arrows to valid vs rejected sequences -->
+        <line x1="251" y1="150" x2="290" y2="95" stroke="#19543e" stroke-width="1.5"/>
+        <line x1="251" y1="150" x2="290" y2="215" stroke="#a6341b" stroke-width="1.4" stroke-dasharray="3 2"/>
+
+        <!-- Valid sequences -->
+        <rect x="292" y="38" width="380" height="122" fill="#eaf2ee" stroke="#19543e" stroke-width="1.3"/>
+        <text x="304" y="57" font-size="11" font-weight="700" fill="#19543e">2A. Valid Sequences Accepted by day_seq/8</text>
+        <text x="304" y="77" font-size="10" fill="#141715">Rule A (Exclusive All-Day): Slot = all_day ⇒ Rest = []</text>
+        <rect x="304" y="84" width="356" height="24" fill="#ffffff" stroke="#19543e"/>
+        <text x="312" y="100" font-size="10" fill="#141715">[Universal Studios Japan (all_day, 8h)] · 0 zone switches</text>
+
+        <text x="304" y="124" font-size="10" fill="#141715">Rule B (Multi-Stop): slot_order_ok + zone_transit (0h or +0.5h)</text>
+        <rect x="304" y="130" width="356" height="22" fill="#ffffff" stroke="#19543e"/>
+        <text x="312" y="145" font-size="10" fill="#141715">[Shinsaibashi (namba,3h) → Amerikamura (namba,2h)] · Sw=0</text>
+
+        <!-- Rejected sequence -->
+        <rect x="292" y="176" width="380" height="87" fill="#faeae6" stroke="#a6341b" stroke-width="1.2"/>
+        <text x="304" y="195" font-size="11" font-weight="700" fill="#a6341b">2B. Sequences Pruned by Hard Constraints</text>
+        <text x="304" y="213" font-size="10" fill="#141715">✗ [Universal Studios (all_day), Namba (evening)] → fails slot_order_ok</text>
+        <text x="304" y="229" font-size="10" fill="#141715">✗ [Dotonbori (evening), Osaka Castle (morning)] → rank 3 &gt; 1 fails</text>
+        <text x="304" y="245" font-size="10" fill="#141715">✗ Cross-zone 3+3+2h fails Need =&lt; 8h once +0.5h transits added</text>
+
+        <!-- Scoring & Trip uniqueness -->
+        <line x1="672" y1="95" x2="706" y2="95" stroke="#141715" stroke-width="1.4"/>
+        <rect x="708" y="38" width="256" height="225" fill="#ebf1f8" stroke="#1d4e89" stroke-width="1.3"/>
+        <text x="720" y="58" font-size="11" font-weight="700" fill="#1d4e89">3. Maximize seq_score/6</text>
+        <text x="720" y="79" font-size="10" fill="#141715">Score = Hits*100 + Len*20</text>
+        <text x="720" y="95" font-size="10" fill="#141715">      - Switches*25 - Idle*2</text>
+        <line x1="720" y1="108" x2="950" y2="108" stroke="#c3d3e6"/>
+        <text x="720" y="128" font-size="11" font-weight="700" fill="#1d4e89">4. Clean Trip-Wide State</text>
+        <text x="720" y="147" font-size="10" fill="#141715">• Day names append → Used1</text>
+        <text x="720" y="163" font-size="10" fill="#141715">• Next day excludes Used1</text>
+        <text x="720" y="179" font-size="10" fill="#141715">• clean_trip_alts/3 strips</text>
+        <text x="720" y="195" font-size="10" fill="#141715">  any scheduled place from</text>
+        <text x="720" y="211" font-size="10" fill="#141715">  other days' Alternatives</text>
+        <text x="720" y="232" font-size="10" fill="#48504b">Zero duplicate places across</text>
+        <text x="720" y="246" font-size="10" fill="#48504b">chosen acts AND alternatives.</text>
+      </svg>
+      <figcaption>Figure 4. Every day solves a constrained sequence search (up to 3 stops) balancing interest match (+100), activity count (+20), neighborhood zone switches (-25), and unused idle hours (-2).</figcaption>
+    </figure>
+
+    <div class="eq-col">
+      <div>
+        <h3>Interactive Walkthrough: How <code>Auto ▾</code> Category Replanning Works</h3>
+        <p>
+          Originally, each activity row had a manual <code>Swap</code> button, which allowed out-of-slot or duplicate conflicts when overriding single items.
+          Now every sightseeing day displays a compact <code>Auto ▾</code> selector on the right edge of its header row (<code>ui/results.py</code>).
+        </p>
+        <ol>
+          <li>Python collects each day's fixed skeleton <code>[DayNum, Kind, City, Hours, Window]</code> plus pinned overrides <code>[DayNum, Category]</code> (from <code>opt["dayPrefs"]</code>).</li>
+          <li><code>reschedule_days/4</code> runs a two-pass loop in <code>prolog/search_trip.pl</code>:
+            <strong>Pass A</strong> schedules all pinned days first using <code>Mode = strict</code> (e.g., Day 3 = <code>adventure</code> locks in Universal Studios Japan before any unpinned day can consume it).
+            <strong>Pass B</strong> schedules the remaining <code>Auto</code> days around the reserved attractions using the user's base interests.</li>
+          <li><code>clean_resched_rows/3</code> strips all globally chosen attractions from every day's <code>Alternatives</code>, and Python updates <code>fees</code>, <code>total</code>, and budget status.</li>
+        </ol>
       </div>
 
-      <ul class="notes">
-        <li><strong>ทำไมใช้ <code class="il">=..</code> (univ) ใน <code class="il">set_options</code>?</strong> Python ส่งตัวเลือกเป็น list เช่น <code class="il">[hotel(luxury)]</code>; Prolog แตกมันด้วย <code class="il">O =.. [Name, Value]</code> แล้ว <code class="il">assertz(option(Name, Value))</code> ทำให้ rule อื่นถาม <code class="il">opt(hotel, L)</code> ได้เลยโดยไม่ต้องส่ง argument ยาวๆ</li>
-        <li><strong>ทำไม <code class="il">pool([], Plans, Plans) :- !.</code>?</strong> ถ้าไม่มีแผนไหนอยู่ในงบเลย (<code class="il">Cheap = []</code>) แทนที่จะ error หน้าว่าง Prolog ยอมคืนแผนที่ใกล้เคียงที่สุดแทน แล้วติด tag <code class="il">over_budget</code> บอกว่าเกินงบเท่าไหร่</li>
-        <li><strong>โหมด Anywhere คิดยังไง?</strong> <code class="il">best_per_country/4</code> เอาแผนที่ดีที่สุดของแต่ละประเทศมาคิดค่า <code class="il">TotalCost - Enjoy * 3000</code> (ถือว่ากิจกรรมที่ชอบ 1 อย่างคุ้มค่า ฿3,000)</li>
-      </ul>
+      <div class="stepper">
+        <div class="stepper-bar">
+          <strong style="font-family:var(--mono); font-size:11.5px;">VERIFIED OSAKA 7-DAY TRACE</strong>
+          <div class="stepper-tabs">
+            <button class="tab-btn active" onclick="showTrace('auto', this)">Default (Auto)</button>
+            <button class="tab-btn" onclick="showTrace('pinned', this)">D3=Adventure, D4=Shopping</button>
+          </div>
+        </div>
+        <div class="stepper-body" id="trace-box"></div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- SECTION 3: SEARCH TREE + BACKTRACKING -->
-<section class="card" id="tree">
-  <span class="sec-tag">รูปที่ 3 · วาดเวลาอาจารย์ถาม "Prolog ลองผิดลองถูก / Backtrack ยังไง?"</span>
-  <h2>Search Tree ของ <code class="il">candidate/8</code> (Generate-and-Test)</h2>
-  <p class="lead">
-    Prolog ไม่ได้สร้างทริปจนจบทุกอันแล้วค่อยลบทิ้ง — มัน <strong>สร้างทีละชิ้นแล้วเทสทันที</strong> ถ้าไม่ผ่าน (เช่น ปลายทางไม่มีสนามบิน หรือวันขั้นต่ำไม่พอ) มันจะ <strong>Fail แล้ว Backtrack กลับไปลองกิ่งอื่นทันที</strong>
-  </p>
+  <!-- 4. RANKING, ANYWHERE & EXPLANATIONS -->
+  <section id="ranking">
+    <div class="sec-num">Algorithm 04 · prolog/ranking.pl &amp; backend/planner.py</div>
+    <h2>Scoring, Budget Filtering, City Diversity, and Failure Diagnosis</h2>
 
-  <div class="svg-box">
-    <svg viewBox="0 0 1040 375" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,1 L9,5 L0,9 z" fill="#16241f"/>
-        </marker>
-        <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,1 L9,5 L0,9 z" fill="#c0392b"/>
-        </marker>
-      </defs>
+    <div class="eq-col">
+      <div>
+        <h3>Plan Scoring &amp; Top-3 Selection</h3>
+        <p>
+          All valid plans from <code>findall/3</code> are separated by <code>affordable/3</code> into within-budget vs. over-budget pools.
+          Each plan receives a penalty score (lowest wins):
+        </p>
+        <table>
+          <thead>
+            <tr><th>Mode</th><th>Objective Formula <code>score/3</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>cheapest</code></td><td><code>Total + Free * Total // Days</code></td></tr>
+            <tr><td><code>fastest</code></td><td><code>FlightMin * 1000 + Total + FreePen</code></td></tr>
+            <tr><td><code>fewest</code></td><td><code>Legs * 10,000,000 + Total + FreePen</code></td></tr>
+            <tr><td><code>balanced</code></td><td><code>Total + FlightMin*10 - Enjoy*1500 + FreePen</code></td></tr>
+          </tbody>
+        </table>
+        <p>
+          Plans are sorted with Prolog <code>insort/2</code>, and <code>different/3</code> keeps the top 3 plans with <strong>distinct city itineraries</strong>.
+          In <code>Anywhere</code> mode, <code>best_per_country/4</code> ranks countries by <code>Total - Enjoy * 3000</code>.
+        </p>
+      </div>
 
-      <!-- Root -->
-      <rect x="350" y="14" width="340" height="44" rx="10" fill="#16241f"/>
-      <text x="520" y="34" text-anchor="middle" font-weight="800" font-size="13.5" fill="#fff">candidate(bangkok, japan, 7 วัน, ...)</text>
-      <text x="520" y="50" text-anchor="middle" font-size="11" fill="#f6c473">ถูกเรียกวนซ้ำโดย findall/3</text>
+      <div>
+        <h3>Explainability &amp; Automated Relaxation</h3>
+        <ul>
+          <li><strong>Structured Reason Terms</strong>: During construction, <code>reasons/11</code> emits symbolic facts such as <code>[under_budget, Spare]</code>, <code>[other_airport, Home, Land]</code>, <code>[visa_ok, Country, Max]</code>, <code>[on_board, From, To, Mode]</code>, and <code>[city, City, N, Cats]</code>. Python strictly renders these terms into prose — no hallucinated reasons.</li>
+          <li><strong>No-Plan Relaxation Search</strong>: If <code>plan_trip/11</code> returns zero options, <code>backend/planner.py</code> probes single-constraint relaxations one at a time (more flight changes, any airline, allow night flights, any transport, normal/packed pace, ±days) against Prolog and reports the exact minimal changes that produce a valid trip.</li>
+        </ul>
 
-      <!-- Branches to Arrive -->
-      <path d="M440,58 L250,94" stroke="#16241f" stroke-width="1.8" marker-end="url(#arr3)"/>
-      <path d="M600,58 L780,94" stroke="#16241f" stroke-width="1.8" marker-end="url(#arr3)"/>
-
-      <!-- Arrive Tokyo -->
-      <rect x="130" y="96" width="240" height="40" rx="8" fill="#eef5fc" stroke="#2166ac" stroke-width="1.6"/>
-      <text x="250" y="114" text-anchor="middle" font-weight="700" font-size="12.5" fill="#2166ac">1. Arrive = tokyo (มีสนามบิน)</text>
-      <text x="250" y="129" text-anchor="middle" font-size="10.5" fill="#4a5b54">best_flights (BFS) → หาไฟล์ทขาไป</text>
-
-      <!-- Arrive Osaka -->
-      <rect x="660" y="96" width="240" height="40" rx="8" fill="#eef5fc" stroke="#2166ac" stroke-width="1.6"/>
-      <text x="780" y="114" text-anchor="middle" font-weight="700" font-size="12.5" fill="#2166ac">1. Arrive = osaka (มีสนามบิน)</text>
-      <text x="780" y="129" text-anchor="middle" font-size="10.5" fill="#4a5b54">best_flights (BFS) → หาไฟล์ทขาไป</text>
-
-      <!-- Tours under Tokyo -->
-      <path d="M200,136 L120,174" stroke="#16241f" stroke-width="1.6" marker-end="url(#arr3)"/>
-      <path d="M300,136 L390,174" stroke="#16241f" stroke-width="1.6" marker-end="url(#arr3)"/>
-
-      <rect x="20" y="176" width="200" height="44" rx="8" fill="#fef5e7" stroke="#d97706"/>
-      <text x="120" y="195" text-anchor="middle" font-weight="700" font-size="12">2. round_tour (DFS)</text>
-      <text x="120" y="211" text-anchor="middle" font-size="11" fill="#4a5b54">[tokyo, kyoto]</text>
-
-      <rect x="285" y="176" width="220" height="44" rx="8" fill="#fef5e7" stroke="#d97706"/>
-      <text x="395" y="195" text-anchor="middle" font-weight="700" font-size="12">2. round_tour (DFS)</text>
-      <text x="395" y="211" text-anchor="middle" font-size="11" fill="#4a5b54">[tokyo, kyoto, osaka]</text>
-
-      <!-- Tour under Osaka -->
-      <path d="M780,136 L780,174" stroke="#16241f" stroke-width="1.6" marker-end="url(#arr3)"/>
-      <rect x="660" y="176" width="240" height="44" rx="8" fill="#fef5e7" stroke="#d97706"/>
-      <text x="780" y="195" text-anchor="middle" font-weight="700" font-size="12">2. round_tour (DFS วนกลับได้)</text>
-      <text x="780" y="211" text-anchor="middle" font-size="11" fill="#4a5b54">[osaka, kyoto, osaka]</text>
-
-      <!-- Fail 1: Kyoto has no airport -->
-      <path d="M120,220 L120,254" stroke="#c0392b" stroke-width="1.6" marker-end="url(#arr-r)"/>
-      <rect x="20" y="256" width="200" height="50" rx="8" fill="#fdeeed" stroke="#c0392b" stroke-width="1.6"/>
-      <text x="120" y="276" text-anchor="middle" font-weight="800" font-size="12" fill="#c0392b">✘ FAIL: airport(kyoto)</text>
-      <text x="120" y="294" text-anchor="middle" font-size="10.5" fill="#922b21">Kyoto ไม่มีสนามบินบินกลับ → ตัดทิ้ง!</text>
-      <path d="M220,276 Q255,250 282,205" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-r)"/>
-      <text x="260" y="260" font-size="10.5" font-weight="700" fill="#c0392b">Backtrack!</text>
-
-      <!-- Check days under [tokyo, kyoto, osaka] -->
-      <path d="M395,220 L395,254" stroke="#16241f" stroke-width="1.6" marker-end="url(#arr3)"/>
-      <rect x="275" y="256" width="245" height="50" rx="8" fill="#eaf7f0" stroke="#157f4b" stroke-width="1.6"/>
-      <text x="397" y="275" text-anchor="middle" font-weight="700" font-size="12" fill="#157f4b">3. ผ่านหมด! (osaka มีสนามบิน)</text>
-      <text x="397" y="293" text-anchor="middle" font-size="10.5" fill="#16241f">share_days: 3+2+2=7 วัน (ถ้าไป 5 วัน → FAIL!)</text>
-
-      <!-- Success output -->
-      <path d="M397,306 L397,330" stroke="#157f4b" stroke-width="1.8" marker-end="url(#arr3)"/>
-      <rect x="285" y="332" width="225" height="32" rx="8" fill="#157f4b"/>
-      <text x="397" y="352" text-anchor="middle" font-weight="700" font-size="12" fill="#fff">✅ เก็บเข้า Plans แล้ว Backtrack หาต่อ</text>
-
-      <!-- Success under Osaka -->
-      <path d="M780,220 L780,254" stroke="#16241f" stroke-width="1.6" marker-end="url(#arr3)"/>
-      <rect x="650" y="256" width="265" height="50" rx="8" fill="#eaf7f0" stroke="#157f4b" stroke-width="1.6"/>
-      <text x="782" y="275" text-anchor="middle" font-weight="700" font-size="12" fill="#157f4b">3. chosen_ok([kyoto]) อนุญาต Osaka</text>
-      <text x="782" y="293" text-anchor="middle" font-size="10.5" fill="#16241f">end_ok ให้ Osaka เป็น gateway พัก 1 คืนได้</text>
-
-      <path d="M782,306 L782,330" stroke="#157f4b" stroke-width="1.8" marker-end="url(#arr3)"/>
-      <rect x="670" y="332" width="225" height="32" rx="8" fill="#157f4b"/>
-      <text x="782" y="352" text-anchor="middle" font-weight="700" font-size="12" fill="#fff">✅ เก็บเข้า Plans แล้ว Backtrack หาต่อ</text>
-    </svg>
-  </div>
-
-  <div class="grid-2" style="margin-top: 16px;">
-    <div class="code-wrap">
-      <div class="code-head"><span>prolog/trip.pl (L979–997) — Generate-and-Test</span><span>Prolog</span></div>
-<pre><span class="fn">candidate</span>(Home, Country, Days, People, Interests, Pace, Pref, Plan) :-
-    city(Arrive, _, _, _, Country, _, _),
-    airport(Arrive, _),                 <span class="cm">% 1. สุ่มสนามบินขาเข้า</span>
-    <span class="fn">best_flights</span>(Home, Arrive, Pref, Outs),
-    member(Out, Outs),                  <span class="cm">% 2. หยิบไฟล์ทขาไป (BFS + memo)</span>
-    <span class="fn">round_tour</span>(Arrive, 4, Cities, Moves), <span class="cm">% 3. DFS ทัวร์ 1-4 เมือง</span>
-    <span class="fn">chosen_ok</span>(Country, Cities),         <span class="cm">% 4. ตรงเมืองที่เลือกไหม?</span>
-    last_elem(Cities, Last),
-    airport(Last, _),                   <span class="cm">% 5. เมืองสุดท้ายมีสนามบินไหม?</span>
-    home_airport(Home, Land),           <span class="cm">%    (BKK กลับ DMK ได้ via twin/2)</span>
-    <span class="fn">best_flights</span>(Last, Land, Pref, Rets),
-    member(Ret, Rets),                  <span class="cm">% 6. หยิบไฟล์ทขากลับ</span>
-    <span class="fn">build_plan</span>(..., Plan0),             <span class="cm">% 7. แบ่งวัน จัดที่เที่ยว คิดเงิน</span>
-    attach_moves(Ds, Ms, Ds1),
-    Plan = plan(C, O, Cs, Ms, R, Ds1, Costs, Meta).</pre>
+        <div class="code-panel">
+          <div class="code-head"><span>prolog/ranking.pl</span><span>Diversity Selection</span></div>
+<pre><span class="fn">different</span>(_, [], []).
+<span class="fn">different</span>(0, _, []) :- !.
+<span class="fn">different</span>(N, [P | Ps], [P | Rest]) :-
+    P = plan(_, _, Cities, _, _, _, _, _),
+    drop_same(Ps, Cities, Ps1),
+    N1 <span class="kw">is</span> N - 1,
+    different(N1, Ps1, Rest).</pre>
+        </div>
+      </div>
     </div>
-
-    <div class="code-wrap">
-      <div class="code-head"><span>prolog/trip.pl (L692–708) — แบ่งวัน &amp; หักคืนนอนบนรถ</span><span>Prolog</span></div>
-<pre><span class="fn">share_days</span>(Cities, Pace, CityDays, Shares) :-
-    starts(Cities, Pace, [], S0),   <span class="cm">% แจกวันขั้นต่ำ (stay_range ±1)</span>
-    days_used(S0, Used),
-    Spare <span class="kw">is</span> CityDays - Used,
-    Spare >= 0,                     <span class="cm">% ถ้าวันไม่พอ -> FAIL! Backtrack</span>
-    <span class="fn">add_days</span>(Spare, S0, S1),        <span class="cm">% แจกวันที่เหลือให้ roomiest ก่อน</span>
-    as_pairs(S1, Shares).
-
-<span class="cm">% ใน build_plan (L752-756):</span>
-Rooms <span class="kw">is</span> (People + 1) // 2,         <span class="cm">% 2 คนต่อ 1 ห้อง</span>
-hotel_cost(CityDayList, 0, H0),
-<span class="fn">on_board</span>(Moves, Saved, OnBoard),    <span class="cm">% ถ้าขึ้น night_bus/train/ferry</span>
-H <span class="kw">is</span> H0 - Saved, Ho <span class="kw">is</span> H * Rooms,   <span class="cm">% หักค่ารร. คืนที่นอนบนรถออก!</span></pre>
-    </div>
-  </div>
-</section>
-
-<!-- SECTION 4: BEST-FIRST SEARCH (INTERACTIVE STEPPER + CODE) -->
-<section class="card" id="bfs">
-  <span class="sec-tag">รูปที่ 4 · ตัวเอกของ Person 2 — กด Step ดูการทำงานของ Queue</span>
-  <h2>Best-First Search หาเส้นทางบิน (<code class="il">best_routes/5</code> + <code class="il">bf/5</code>)</h2>
-  <p class="lead">
-    ตัวอย่างจริงจากโค้ด: <strong>กรุงเทพ (<code class="il">BKK</code>) → โตเกียว (<code class="il">TYO</code>) เดือนเมษายน (Cheapest)</strong> — กดปุ่ม Step ด้านล่างเพื่อดูคิวเปลี่ยนทีละขั้น (เอาไว้ฝึกวาดบนกระดาน 4 ขั้นได้เลย!)
-  </p>
-
-  <div class="step-controls">
-    <button class="step-btn active" onclick="showStep(0)">Step 1: เริ่มต้นคิว</button>
-    <button class="step-btn" onclick="showStep(1)">Step 2: แตก BKK (และกันอ้อม)</button>
-    <button class="step-btn" onclick="showStep(2)">Step 3: เลือก SHA (ถูกสุด!)</button>
-    <button class="step-btn" onclick="showStep(3)">Step 4: ถึง TYO ครบ 2 ทาง</button>
-  </div>
-
-  <div class="trace-panel" id="tracePanel"></div>
-
-  <div class="grid-2">
-    <div class="svg-box">
-      <svg viewBox="0 0 560 275" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <marker id="arr-g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,1 L9,5 L0,9 z" fill="#157f4b"/>
-          </marker>
-          <marker id="arr-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,1 L9,5 L0,9 z" fill="#c0392b"/>
-          </marker>
-          <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,1 L9,5 L0,9 z" fill="#7b3fa0"/>
-          </marker>
-        </defs>
-
-        <!-- BKK -> SHA -> TYO -->
-        <path id="e-bkk-sha" d="M105,110 Q190,45 275,78" stroke="#157f4b" stroke-width="3" fill="none" marker-end="url(#arr-g2)"/>
-        <text x="188" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#157f4b">MU548 · ฿ 8,640</text>
-
-        <path id="e-sha-tyo" d="M335,78 Q415,45 480,105" stroke="#157f4b" stroke-width="3" fill="none" marker-end="url(#arr-g2)"/>
-        <text x="415" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#157f4b">MU523 · ฿ 8,850</text>
-        <text x="415" y="71" text-anchor="middle" font-size="10.5" fill="#4a5b54">รอต่อเครื่อง 130m (UTC ✅)</text>
-
-        <!-- BKK -> TYO direct -->
-        <path id="e-bkk-tyo" d="M112,126 L468,126" stroke="#7b3fa0" stroke-width="2.5" fill="none" marker-end="url(#arr-p)"/>
-        <text x="290" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7b3fa0">TG682 บินตรง · ฿ 20,250</text>
-
-        <!-- Blocked BKK -> CNX -> DMK -->
-        <path d="M92,154 L185,222" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-x)"/>
-        <text x="108" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">TG100 · ฿ 1,800</text>
-        <text x="285" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">✘ โดน bad_thai_hop/3 ตัดทิ้ง! (ห้าม BKK อ้อมไป CNX/DMK)</text>
-
-        <!-- Nodes -->
-        <circle cx="80" cy="126" r="30" fill="#16241f"/>
-        <text x="80" y="123" text-anchor="middle" font-weight="800" font-size="13" fill="#fff">BKK</text>
-        <text x="80" y="139" text-anchor="middle" font-size="10" fill="#a9bdb4">UTC+7</text>
-
-        <circle cx="305" cy="82" r="28" fill="#fef5e7" stroke="#d97706" stroke-width="2.2"/>
-        <text x="305" y="79" text-anchor="middle" font-weight="800" font-size="13" fill="#b45309">SHA</text>
-        <text x="305" y="95" text-anchor="middle" font-size="10" fill="#4a5b54">UTC+8</text>
-
-        <circle cx="502" cy="126" r="30" fill="#eaf7f0" stroke="#157f4b" stroke-width="2.5"/>
-        <text x="502" y="123" text-anchor="middle" font-weight="800" font-size="13" fill="#157f4b">TYO</text>
-        <text x="502" y="139" text-anchor="middle" font-size="10" fill="#157f4b">UTC+9</text>
-
-        <circle cx="206" cy="236" r="24" fill="#fdeeed" stroke="#c0392b" stroke-width="1.8"/>
-        <text x="206" y="240" text-anchor="middle" font-weight="800" font-size="12" fill="#c0392b">CNX</text>
-      </svg>
-    </div>
-
-    <div>
-      <h3 style="margin-top:0;">ผลทดสอบจริงจาก <code class="il">compare_search/5</code> (เดือนเมษายน)</h3>
-      <p style="margin:0 0 8px; font-size:0.9rem; color:var(--ink2);">
-        DFS (<code class="il">fly/3</code>) ต้องหา<strong>ทุกเส้นทาง</strong>แล้วค่อยเรียง ส่วน BFS (<code class="il">best_routes/5</code>) หยุดทันทีที่ได้ 2 เส้นทางแรก:
-      </p>
-      <table>
-        <thead>
-          <tr><th>เส้นทาง</th><th>DFS</th><th>BFS (ถูกสุด)</th><th>ประหยัด</th><th>BFS (เร็วสุด)</th><th>ประหยัด</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Bangkok → Tokyo</td><td>54</td><td>10</td><td class="win-pct">81.5%</td><td>10</td><td class="win-pct">81.5%</td></tr>
-          <tr><td>Bangkok → Seoul</td><td>52</td><td>9</td><td class="win-pct">82.7%</td><td>9</td><td class="win-pct">82.7%</td></tr>
-          <tr><td>Chiang Mai → Tokyo</td><td>65</td><td>30</td><td class="win-pct">53.8%</td><td>26</td><td class="win-pct">60.0%</td></tr>
-          <tr><td>Phuket → Tokyo</td><td>62</td><td>28</td><td class="win-pct">54.8%</td><td>24</td><td class="win-pct">61.3%</td></tr>
-          <tr><td>Chiang Mai → Osaka</td><td>65</td><td>30</td><td class="win-pct">53.8%</td><td>31</td><td class="win-pct">52.3%</td></tr>
-          <tr><td>Phuket → Beijing</td><td>62</td><td>25</td><td class="win-pct">59.7%</td><td>35</td><td class="win-pct">43.5%</td></tr>
-          <tr><td>Don Mueang → Tokyo</td><td>36</td><td>5</td><td class="win-pct">86.1%</td><td>5</td><td class="win-pct">86.1%</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="grid-2" style="margin-top:18px;">
-    <div class="code-wrap">
-      <div class="code-head"><span>prolog/trip.pl (L552–586) — Best-First Search Engine</span><span>Prolog</span></div>
-<pre><span class="fn">best_routes</span>(From, To, Pref, K, Routes) :-
-    bf([r(0, From, start, [From], [])], To, Pref, K, Routes).
-
-<span class="fn">bf</span>(_, _, _, 0, []) :- !.
-<span class="fn">bf</span>([], _, _, _, []) :- !.
-<span class="fn">bf</span>(Queue, To, Pref, K, Routes) :-
-    <span class="fn">shortest</span>(Queue, Best, Rest),  <span class="cm">% หยิบ Cost ต่ำสุดออกมาก่อน</span>
-    <span class="fn">visit</span>(Best, Rest, To, Pref, K, Routes).
-
-<span class="cm">% 1. ถึงปลายทาง To แล้ว: กลับด้าน Legs + ลด K + หาทางที่ 2 ต่อ</span>
-<span class="fn">visit</span>(r(_, To, _, _, Legs), Rest, To, Pref, K, [Route | More]) :-
-    \+ Legs = [], !,
-    rev(Legs, Route),
-    K1 <span class="kw">is</span> K - 1,
-    bf(Rest, To, Pref, K1, More).
-<span class="cm">% 2. ยังไม่ถึงและขาบิน &lt; Max: findall ขยายเพื่อนบ้านที่ผ่านกฎทุกข้อ</span>
-<span class="fn">visit</span>(r(_, Here, Clock, Seen, Legs), Rest, To, Pref, K, Routes) :-
-    opt(max_flights, Max),
-    listlen(Legs, N), N &lt; Max, !,
-    <span class="kw">findall</span>(r(C, Next, landed(Arr), [Next | Seen], [leg(...) | Legs]),
-            ( flight(Code, Here, Next, Timetable, Minutes, Sample),
-              \+ member(Next, Seen),            <span class="cm">% กันบินวนซ้ำ</span>
-              \+ back_to_thailand(Here, Next, To),
-              \+ bad_thai_hop(Here, Next, To),  <span class="cm">% กัน BKK/DMK อ้อมในไทย</span>
-              airline_ok(Code, Here, Next),
-              departs(Code, Timetable, HHMM),
-              daytime_ok(HHMM),
-              <span class="fn">departure</span>(Clock, Here, HHMM, Dep, Wait), <span class="cm">% เช็ค 90m-12h UTC</span>
-              Arr <span class="kw">is</span> Dep + Minutes,
-              flight_price(Code, Here, Next, Sample, Price),
-              note_explored(Here, Next),        <span class="cm">% เก็บเส้นสีส้ม + นับ steps</span>
-              <span class="fn">path_cost</span>(Pref, [...], C) ),
-            Longer),
-    append(Longer, Rest, Queue),
-    bf(Queue, To, Pref, K, Routes).
-<span class="cm">% 3. เกินจำนวนขาสูงสุดแล้ว: ทิ้งกิ่งนี้แล้วทำคิวที่เหลือต่อ</span>
-<span class="fn">visit</span>(_, Rest, To, Pref, K, Routes) :-
-    bf(Rest, To, Pref, K, Routes).</pre>
-    </div>
-
-    <div class="code-wrap">
-      <div class="code-head"><span>prolog/trip.pl (L327–350, L526–550) — UTC &amp; Guard Rules</span><span>Prolog</span></div>
-<pre><span class="cm">% แปลงเวลาท้องถิ่นเป็น UTC แล้วเช็ครอต่อเครื่อง 90 นาที - 12 ชม.</span>
-<span class="fn">to_utc</span>(City, HHMM, T) :-
-    airport(City, Zone),
-    clock_minutes(HHMM, M),
-    T <span class="kw">is</span> M - Zone * 60.
-
-<span class="fn">departure</span>(landed(Arr), City, HHMM, Dep, Wait) :-
-    to_utc(City, HHMM, T),
-    W <span class="kw">is</span> (T - Arr) mod 1440,
-    enough_time(W, Wait),  <span class="cm">% ถ้าน้อยกว่า 90 นาที ให้บวก 1440 (วันถัดไป)</span>
-    Wait =&lt; 720,           <span class="cm">% รอเกิน 12 ชม. ไม่นับเป็นต่อเครื่อง</span>
-    Dep <span class="kw">is</span> Arr + Wait.
-
-<span class="cm">% ห้าม BKK/DMK บินในไทยก่อนออกนอกประเทศ</span>
-<span class="fn">bad_thai_hop</span>(Here, Next, To) :-
-    city(To, _, _, _, C0, _, _), \+ C0 = thailand,
-    bangkok_airport(Here),
-    city(Next, _, _, _, thailand, _, _).
-
-<span class="cm">% ดึง node ที่ Cost น้อยสุดในคิว</span>
-<span class="fn">shortest</span>([R | Rs], S, [R | Rest]) :- shortest(Rs, S, Rest), cheaper(S, R), !.
-<span class="fn">shortest</span>([R | Rs], R, Rs).</pre>
-    </div>
-  </div>
-</section>
-
-<!-- SECTION 5: Q&A CHEAT SHEET -->
-<section class="card" id="qa">
-  <span class="sec-tag">Section 5 · ป้องกันคำถามยาก / คำบ่นอาจารย์</span>
-  <h2>สิ่งที่ต้องรู้ไว้ตอบช่วยเพื่อน (ทั้ง 3 คน)</h2>
-  <div class="qa-grid">
-    <div class="qa-card">
-      <h4>1. "Python ทำเยอะกว่า Prolog รึเปล่า?"</h4>
-      <p><strong>ตอบ:</strong> ไม่ครับ Python ทำแค่ UI + วาดแผนที่ + ดึง API แต่ <strong>0% ของการตัดสินใจอยู่ใน Python</strong> ลองรัน <code class="il">swipl prolog/trip.pl</code> เพียวๆ ใน Terminal ก็ตอบ query <code class="il">plan_trip/11</code> ได้ครบเหมือนกันครับ</p>
-    </div>
-    <div class="qa-card">
-      <h4>2. "ทำไมไม่ใช้ built-in ของ SWI-Prolog อย่าง length, keysort, ->?"</h4>
-      <p><strong>ตอบ:</strong> เราตั้งใจเขียนตามหนังสือ <em>Programming in Prolog</em> (Clocksin &amp; Mellish) ล้วนๆ จึงเขียน <code class="il">listlen/2</code>, <code class="il">insort/2</code>, <code class="il">rev/2</code> และใช้ cut (<code class="il">!</code>) กับ <code class="il">\+</code> เองทั้งหมด</p>
-    </div>
-    <div class="qa-card">
-      <h4>3. "ทำไมใช้ assertz/retract ระหว่างรัน?"</h4>
-      <p><strong>ตอบ:</strong> ใช้แค่ 4 อย่างและล้างใหม่ทุก query: 1) <code class="il">flight_memo/4</code> กันหาไฟล์ทซ้ำ, 2) <code class="il">option/2</code> เก็บฟิลเตอร์ด้วย <code class="il">=..</code>, 3) <code class="il">explored/2</code> วาด animation บนแผนที่, 4) <code class="il">live_fare/3</code> รับราคาจริงจาก API</p>
-    </div>
-    <div class="qa-card">
-      <h4>4. "ทำไม Best-First ไม่ต้องใช้ Heuristic แบบ A*?"</h4>
-      <p><strong>ตอบ:</strong> กราฟเรามี 13 สนามบินและบินไม่เกิน 3 ขา ค่า <code class="il">path_cost/3</code> มีแต่เพิ่มขึ้น (monotonic) ดังนั้น Best-First Search (<code class="il">go3</code> บท 7.9) การันตีคำตอบแรกที่ถึงปลายทางว่าดีที่สุดโดยไม่ต้องประมาณ Heuristic</p>
-    </div>
-    <div class="qa-card">
-      <h4>5. "ถ้า user เลือก Kyoto ที่ไม่มีสนามบิน ทำไง?"</h4>
-      <p><strong>ตอบ:</strong> <code class="il">chosen_ok/2</code> → <code class="il">end_ok/3</code> อนุญาตให้เมืองที่มีสนามบินติดกัน (<strong>Osaka</strong>) เป็น <code class="il">gateway/1</code> พัก 1 คืนโดยอัตโนมัติ แล้วนั่งรถไฟ 30 นาทีเข้า Kyoto</p>
-    </div>
-    <div class="qa-card">
-      <h4>6. "ใช้ API จริงหรือ Mock-up?"</h4>
-      <p><strong>ตอบ:</strong> ใช้ทั้งคู่ครับ: ถ้ามี Travelpayouts API key + เน็ต จะดึงราคาจริงเข้า <code class="il">live_fare/3</code> (พร้อมปุ่ม <code class="il">View &lt;flight&gt;</code>) ถ้าไม่มีจะใช้ base mock-up ใน <code class="il">trip.pl</code> แล้ว Prolog บวก % วันหยุดไทยและฤดูท่องเที่ยวเพิ่มให้เอง</p>
-    </div>
-  </div>
-</section>
-
+  </section>
 </main>
 
 <script>
-const STEPS = [
-  {
-    title: "Step 1: เริ่มต้นที่สนามบินต้นทาง (BKK)",
-    desc: "best_routes(bangkok, tokyo, cheapest, 2, Routes) ใส่ node แรกเข้า Queue ด้วย Cost = 0 และเวลา start",
-    pills: [
-      { txt: "POP → r(0, BKK, start, [BKK], [])", cls: "pop" }
-    ]
-  },
-  {
-    title: "Step 2: แตกเพื่อนบ้านจาก BKK (เช็คกฎทุกข้อ + กันอ้อมในไทย)",
-    desc: "findall หาไฟล์ทจาก BKK: เก็บ SHA (฿8,640) และ TYO บินตรง (฿20,250) ส่วน TG100 (BKK→CNX) โดน bad_thai_hop/3 ตัดทิ้งตั้งแต่ต้น!",
-    pills: [
-      { txt: "r(8640, SHA, ..., [MU548])", cls: "pop" },
-      { txt: "r(20250, TYO, ..., [TG682])", cls: "" }
-    ]
-  },
-  {
-    title: "Step 3: shortest/3 หยิบ SHA (8,640) ออกมาขยายต่อ (เพราะถูกสุด!)",
-    desc: "ต่อ MU523 จาก SHA→TYO (รอ 130 นาที อยู่ในช่วง 90m–12h UTC) ได้ราคารวม 8,640 + 8,850 = ฿17,490 ใส่กลับเข้า Queue",
-    pills: [
-      { txt: "r(17490, TYO, ..., [MU548, MU523])", cls: "pop" },
-      { txt: "r(20250, TYO, ..., [TG682])", cls: "" }
-    ]
-  },
-  {
-    title: "Step 4: Pop 17,490 TYO ถึงปลายทาง (คำตอบที่ 1) → Pop 20,250 TYO (คำตอบที่ 2) → จบ!",
-    desc: "visit/6 ตัวแรกจับคู่ Here = To ได้ทั้ง 2 เส้นทางที่ดีที่สุดแล้วลด K: 2 → 1 → 0 แล้ว cut (!) หยุดทันทีโดยใช้แค่ 10 steps (เทียบกับ DFS 54 steps)",
-    pills: [
-      { txt: "✅ #1: BKK→SHA→TYO = ฿17,490", cls: "win" },
-      { txt: "✅ #2: BKK→TYO (TG682) = ฿20,250", cls: "win" }
-    ]
-  }
-];
-
-function showStep(idx) {
-  document.querySelectorAll(".step-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
-  const s = STEPS[idx];
-  const pills = s.pills.map(p => `<span class="pill ${p.cls}">${p.txt}</span>`).join("");
-  document.getElementById("tracePanel").innerHTML = `
-    <strong>${s.title}</strong>
-    <div style="font-size:0.9rem;color:var(--ink2);margin-top:4px;">${s.desc}</div>
-    <div class="queue-pills">${pills}</div>
-  `;
+const TRACES = {
+  auto: `
+    <table>
+      <thead><tr><th>Day</th><th>Mode</th><th>Scheduled Activities (Slots &amp; Categories)</th></tr></thead>
+      <tbody>
+        <tr><td>Day 1 · Arrive</td><td><code>Auto</code></td><td>Osaka Castle (morning · culture), Kuromon Market (morning · food)</td></tr>
+        <tr><td>Day 2 · Explore</td><td><code>Auto</code></td><td>Dotonbori (evening · food), Umeda Sky Building (evening · culture), Shinsekai (evening · food)</td></tr>
+        <tr><td>Day 3 · Explore</td><td><code>Auto</code></td><td>Universal Studios Japan (all_day · adventure)</td></tr>
+        <tr><td>Day 4 · Explore</td><td><code>Auto</code></td><td>Kaiyukan Aquarium (afternoon · adventure), Shinsaibashi (afternoon · shopping)</td></tr>
+        <tr><td>Day 5 · Explore</td><td><code>Auto</code></td><td>Sumiyoshi Taisha Shrine (morning · culture), Tempozan Ferris Wheel (evening · adventure)</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px; color:#48504b; margin:6px 0 0;">Notice Day 3 automatically isolates Universal Studios Japan (8h all_day) with zero overlaps.</p>
+  `,
+  pinned: `
+    <table>
+      <thead><tr><th>Day</th><th>Header Pill</th><th>Prolog <code>reschedule_days/4</code> Output</th></tr></thead>
+      <tbody>
+        <tr><td>Day 1 · Arrive</td><td><code>Auto ▾</code></td><td>Osaka Castle (morning · culture), Kuromon Market (morning · food), Kaiyukan Aquarium (afternoon · adventure)</td></tr>
+        <tr><td>Day 2 · Explore</td><td><code>Auto ▾</code></td><td>Dotonbori street food (evening), Umeda Sky Building (evening), Shinsekai kushikatsu (evening)</td></tr>
+        <tr><td>Day 3 · Explore</td><td><strong style="color:#19543e;">Adventure ▾</strong></td><td><strong>Universal Studios Japan</strong> (all_day · adventure) — solo full day enforced</td></tr>
+        <tr><td>Day 4 · Explore</td><td><strong style="color:#19543e;">Shopping ▾</strong></td><td><strong>Shinsaibashi shopping</strong> (afternoon), <strong>Amerikamura street fashion</strong> (afternoon)</td></tr>
+        <tr><td>Day 5 · Explore</td><td><code>Auto ▾</code></td><td>Sumiyoshi Taisha (morning · culture), Tempozan Ferris Wheel (evening), Namba nightlife (evening)</td></tr>
+        <tr><td>Day 6 · Explore</td><td><code>Auto ▾</code></td><td>Nakanoshima Park &amp; Museum (morning · nature), Tempozan Harbor Village (afternoon · shopping)</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px; color:#19543e; margin:6px 0 0;">Observed headless run: ฿5,990 entry fees · ฿33,360 total · 0 duplicate places across Days 1–7.</p>
+  `
+};
+function showTrace(key, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('trace-box').innerHTML = TRACES[key];
 }
-showStep(0);
+showTrace('pinned', document.querySelectorAll('.tab-btn')[1]);
 </script>
 </body>
 </html>
